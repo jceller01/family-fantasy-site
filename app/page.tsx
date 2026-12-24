@@ -4,17 +4,30 @@ export default function Home() {
       <h1 className="text-4xl font-bold mb-6">
         Eller Family Fantasy League
       </h1>
-
+ 
       <p className="mb-6">
         Welcome to the official family fantasy league website.
       </p>
-
-      <a
-        href="/rosters"
-        className="text-blue-400 underline text-xl"
-      >
-        View 2027 Rosters
-      </a>
+ 
+      <div className="space-y-4">
+        <div>
+          <a
+            href="/rosters"
+            className="text-blue-400 underline text-xl"
+          >
+            View 2027 Rosters
+          </a>
+        </div>
+ 
+        <div>
+          <a
+            href="/dec-13-summary"
+            className="text-blue-400 underline text-xl"
+          >
+            December 13 Standings
+          </a>
+        </div>
+      </div>
     </main>
   );
 }
