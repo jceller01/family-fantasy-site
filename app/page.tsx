@@ -28,6 +28,15 @@ export default function Home() {
           </a>
         </div>
       </div>
-    </main>
+    <div className="mt-4">
+  <a
+    href="/2027-schedule"
+    className="text-blue-400 underline text-xl"
+  >
+    2027 Big Ten Basketball Schedule
+  </a>
+</div>
+
+</main>
   );
 }
