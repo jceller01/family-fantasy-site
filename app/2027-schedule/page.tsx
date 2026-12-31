@@ -1,1168 +1,398 @@
 "use client";
 import { useMemo, useState } from "react";
+import { games } from "./schedule-data";
 
 type Game = {date:string;away:string;home:string;time:string;tv:string};
-const games: Game[] = [
+type Player = {name:string;school:string;owner:string};
+const players: Player[] = [
   {
-    "date": "2026-12-30",
-    "away": "Oregon",
-    "home": "Ohio State",
-    "tv": "BTN",
-    "time": "4:00 PM"
+    "name": "Quentin Coleman",
+    "school": "Illinois",
+    "owner": "Andrew"
   },
   {
-    "date": "2026-12-30",
-    "away": "USC",
-    "home": "Purdue",
-    "tv": "BTN",
-    "time": "6:00 PM"
+    "name": "Nolan Winter",
+    "school": "Wisconsin",
+    "owner": "Andrew"
   },
   {
-    "date": "2027-01-02",
-    "away": "Rutgers",
-    "home": "Purdue",
-    "tv": "BTN",
-    "time": "12:00 PM"
+    "name": "Jacob Cofie",
+    "school": "USC",
+    "owner": "Andrew"
   },
   {
-    "date": "2027-01-02",
-    "away": "Ohio State",
-    "home": "Iowa",
-    "tv": "Peacock",
-    "time": "12:00 PM"
+    "name": "John Mobley",
+    "school": "Ohio State",
+    "owner": "Andrew"
   },
   {
-    "date": "2027-01-02",
-    "away": "USC",
-    "home": "Indiana",
-    "tv": "Peacock",
-    "time": "2:00 PM"
+    "name": "Pharrel Payne",
+    "school": "Maryland",
+    "owner": "Andrew"
   },
   {
-    "date": "2027-01-02",
-    "away": "Washington",
-    "home": "Michigan",
-    "tv": "FOX",
-    "time": "2:00 PM"
+    "name": "Josh Reed",
+    "school": "Penn State",
+    "owner": "Andrew"
   },
   {
-    "date": "2027-01-02",
-    "away": "Oregon",
-    "home": "Penn State",
-    "tv": "BTN",
-    "time": "2:00 PM"
+    "name": "Cale Jacobsen",
+    "school": "Nebraska",
+    "owner": "Andrew"
   },
   {
-    "date": "2027-01-02",
-    "away": "Michigan State",
-    "home": "Nebraska",
-    "tv": "CBS",
-    "time": "3:45 PM"
+    "name": "Roddy Gayle",
+    "school": "Michigan",
+    "owner": "Andrew"
   },
   {
-    "date": "2027-01-02",
-    "away": "UCLA",
-    "home": "Maryland",
-    "tv": "FS1",
-    "time": "6:00 PM"
+    "name": "Jordan Scott",
+    "school": "Michigan State",
+    "owner": "Caleb"
   },
   {
-    "date": "2027-01-02",
-    "away": "Illinois",
-    "home": "Wisconsin",
-    "tv": "FOX",
-    "time": "8:00 PM"
+    "name": "Aiden Sherrell",
+    "school": "Indiana",
+    "owner": "Caleb"
   },
   {
-    "date": "2027-01-03",
-    "away": "Minnesota",
-    "home": "Northwestern",
-    "tv": "BTN",
-    "time": "7:30 PM"
+    "name": "Rodney Rice",
+    "school": "USC",
+    "owner": "Caleb"
   },
   {
-    "date": "2027-01-05",
-    "away": "UCLA",
-    "home": "Rutgers",
-    "tv": "BTN",
-    "time": "6:00 PM"
+    "name": "Amare Bynum",
+    "school": "Ohio State",
+    "owner": "Caleb"
   },
   {
-    "date": "2027-01-05",
-    "away": "Washington",
-    "home": "Michigan State",
-    "tv": "FS1",
-    "time": "6:30 PM"
+    "name": "Markus Burton",
+    "school": "Indiana",
+    "owner": "Caleb"
   },
   {
-    "date": "2027-01-05",
-    "away": "Michigan",
-    "home": "Nebraska",
-    "tv": "Peacock",
-    "time": "7:00 PM"
+    "name": "Stefan Vaaks",
+    "school": "Illinois",
+    "owner": "Caleb"
   },
   {
-    "date": "2027-01-05",
-    "away": "USC",
-    "home": "Maryland",
-    "tv": "BTN",
-    "time": "8:00 PM"
+    "name": "Tyrone Riley",
+    "school": "Oregon",
+    "owner": "Caleb"
   },
   {
-    "date": "2027-01-05",
-    "away": "Purdue",
-    "home": "Illinois",
-    "tv": "Peacock",
-    "time": "9:00 PM"
+    "name": "Lathan Sommerville",
+    "school": "Washington",
+    "owner": "Caleb"
   },
   {
-    "date": "2027-01-06",
-    "away": "Northwestern",
-    "home": "Ohio State",
-    "tv": "BTN",
-    "time": "6:30 PM"
+    "name": "Darius Ratliff",
+    "school": "USC",
+    "owner": "Elijah"
   },
   {
-    "date": "2027-01-06",
-    "away": "Penn State",
-    "home": "Minnesota",
-    "tv": "BTN",
-    "time": "8:30 PM"
+    "name": "Elliot Cadeau",
+    "school": "Michigan",
+    "owner": "Elijah"
   },
   {
-    "date": "2027-01-06",
-    "away": "Wisconsin",
-    "home": "Iowa",
-    "tv": "FS1",
-    "time": "8:30 PM"
+    "name": "Christian Gurdak",
+    "school": "Rutgers",
+    "owner": "Elijah"
   },
   {
-    "date": "2027-01-06",
-    "away": "Indiana",
-    "home": "Oregon",
-    "tv": "BTN",
-    "time": "10:30 PM"
+    "name": "LeJuan Watts",
+    "school": "Washington",
+    "owner": "Elijah"
   },
   {
-    "date": "2027-01-08",
-    "away": "USC",
-    "home": "Rutgers",
-    "tv": "FS1",
-    "time": "7:00 PM"
+    "name": "Damon Wilkinson",
+    "school": "Nebraska",
+    "owner": "Elijah"
   },
   {
-    "date": "2027-01-08",
-    "away": "Purdue",
-    "home": "Michigan",
-    "tv": "FOX",
-    "time": "8:00 PM"
+    "name": "DJ Wagner",
+    "school": "Maryland",
+    "owner": "Elijah"
   },
   {
-    "date": "2027-01-09",
-    "away": "Minnesota",
-    "home": "Wisconsin",
-    "tv": "BTN",
-    "time": "12:00 PM"
+    "name": "Brant Byers",
+    "school": "Penn State",
+    "owner": "Elijah"
   },
   {
-    "date": "2027-01-09",
-    "away": "Indiana",
-    "home": "Washington",
-    "tv": "Peacock",
-    "time": "3:00 PM"
+    "name": "Jack Karasinski",
+    "school": "Northwestern",
+    "owner": "Elijah"
   },
   {
-    "date": "2027-01-09",
-    "away": "Ohio State",
-    "home": "Illinois",
-    "tv": "CBS",
-    "time": "4:00 PM"
+    "name": "Jeremy Fears",
+    "school": "Michigan State",
+    "owner": "Ephraim"
   },
   {
-    "date": "2027-01-09",
-    "away": "Maryland",
-    "home": "Iowa",
-    "tv": "FS1",
-    "time": "6:00 PM"
+    "name": "Trevin Jirak",
+    "school": "Iowa",
+    "owner": "Ephraim"
   },
   {
-    "date": "2027-01-09",
-    "away": "Michigan State",
-    "home": "UCLA",
-    "tv": "FOX",
-    "time": "8:00 PM"
+    "name": "Alijah Arenas",
+    "school": "USC",
+    "owner": "Ephraim"
   },
   {
-    "date": "2027-01-10",
-    "away": "Northwestern",
-    "home": "Penn State",
-    "tv": "BTN",
-    "time": "12:00 PM"
+    "name": "Braden Frager",
+    "school": "Nebraska",
+    "owner": "Ephraim"
   },
   {
-    "date": "2027-01-10",
-    "away": "Nebraska",
-    "home": "Oregon",
-    "tv": "BTN",
-    "time": "6:30 PM"
+    "name": "Jaylen Crocker-Johnson",
+    "school": "Minnesota",
+    "owner": "Ephraim"
   },
   {
-    "date": "2027-01-12",
-    "away": "Maryland",
-    "home": "Indiana",
-    "tv": "FS1",
-    "time": "6:00 PM"
+    "name": "Xavier Booker",
+    "school": "UCLA",
+    "owner": "Ephraim"
   },
   {
-    "date": "2027-01-12",
-    "away": "Minnesota",
-    "home": "Michigan",
-    "tv": "BTN",
-    "time": "6:30 PM"
+    "name": "David Mirkovic",
+    "school": "Illinois",
+    "owner": "Ephraim"
   },
   {
-    "date": "2027-01-12",
-    "away": "Ohio State",
-    "home": "Purdue",
-    "tv": "Peacock",
-    "time": "8:00 PM"
+    "name": "Antione West",
+    "school": "Purdue",
+    "owner": "Ephraim"
   },
   {
-    "date": "2027-01-12",
-    "away": "Iowa",
-    "home": "Rutgers",
-    "tv": "BTN",
-    "time": "8:30 PM"
+    "name": "Isaac Asuma",
+    "school": "Minnesota",
+    "owner": "Hannah"
   },
   {
-    "date": "2027-01-12",
-    "away": "Michigan State",
-    "home": "USC",
-    "tv": "Peacock",
-    "time": "10:00 PM"
+    "name": "Nikola Kusturica",
+    "school": "UCLA",
+    "owner": "Hannah"
   },
   {
-    "date": "2027-01-13",
-    "away": "Penn State",
-    "home": "Wisconsin",
-    "tv": "BTN",
-    "time": "7:00 PM"
+    "name": "Ethan Brown",
+    "school": "Illinois",
+    "owner": "Hannah"
   },
   {
-    "date": "2027-01-13",
-    "away": "Illinois",
-    "home": "Northwestern",
-    "tv": "BTN",
-    "time": "9:00 PM"
+    "name": "Owen Foxwell",
+    "school": "Wisconsin",
+    "owner": "Hannah"
   },
   {
-    "date": "2027-01-13",
-    "away": "Nebraska",
-    "home": "Washington",
-    "tv": "BTN",
-    "time": "11:00 PM"
+    "name": "Jaylen Petty",
+    "school": "UCLA",
+    "owner": "Hannah"
   },
   {
-    "date": "2027-01-16",
-    "away": "Michigan",
-    "home": "Indiana",
-    "tv": "CBS",
-    "time": "1:00 PM"
+    "name": "Lino Mark",
+    "school": "Rutgers",
+    "owner": "Hannah"
   },
   {
-    "date": "2027-01-16",
-    "away": "Rutgers",
-    "home": "Northwestern",
-    "tv": "BTN",
-    "time": "1:00 PM"
+    "name": "Andrija Jelavic",
+    "school": "Ohio State",
+    "owner": "Hannah"
   },
   {
-    "date": "2027-01-16",
-    "away": "Illinois",
-    "home": "Maryland",
-    "tv": "Peacock",
-    "time": "2:00 PM"
+    "name": "Austin Rapp",
+    "school": "Wisconsin",
+    "owner": "Hannah"
   },
   {
-    "date": "2027-01-16",
-    "away": "Washington",
-    "home": "UCLA",
-    "tv": "BTN",
-    "time": "3:00 PM"
+    "name": "Pryce Sandfort",
+    "school": "Nebraska",
+    "owner": "Howard"
   },
   {
-    "date": "2027-01-16",
-    "away": "Oregon",
-    "home": "Michigan State",
-    "tv": "FS1",
-    "time": "4:00 PM"
+    "name": "Jake West",
+    "school": "Northwestern",
+    "owner": "Howard"
   },
   {
-    "date": "2027-01-16",
-    "away": "Wisconsin",
-    "home": "USC",
-    "tv": "FS1",
-    "time": "6:00 PM"
+    "name": "J.P. Estrella",
+    "school": "Michigan",
+    "owner": "Howard"
   },
   {
-    "date": "2027-01-16",
-    "away": "Iowa",
-    "home": "Nebraska",
-    "tv": "FS1/FOX",
-    "time": "8:00 PM"
+    "name": "Malique Ewin",
+    "school": "Oregon",
+    "owner": "Howard"
   },
   {
-    "date": "2027-01-17",
-    "away": "Penn State",
-    "home": "Ohio State",
-    "tv": "BTN",
-    "time": "12:00 PM"
+    "name": "Isaia Howard",
+    "school": "Iowa",
+    "owner": "Howard"
   },
   {
-    "date": "2027-01-17",
-    "away": "Purdue",
-    "home": "Minnesota",
-    "tv": "BTN",
-    "time": "2:00 PM"
+    "name": "Tayshawn Comer",
+    "school": "Washington",
+    "owner": "Howard"
   },
   {
-    "date": "2027-01-19",
-    "away": "Rutgers",
-    "home": "Maryland",
-    "tv": "BTN",
-    "time": "7:00 PM"
+    "name": "Cooper Koch",
+    "school": "Iowa",
+    "owner": "Howard"
   },
   {
-    "date": "2027-01-19",
-    "away": "Oregon",
-    "home": "Michigan",
-    "tv": "Peacock",
-    "time": "7:00 PM"
+    "name": "Bobby Durkin",
+    "school": "Minnesota",
+    "owner": "Howard"
   },
   {
-    "date": "2027-01-19",
-    "away": "Nebraska",
-    "home": "Illinois",
-    "tv": "Peacock",
-    "time": "9:00 PM"
+    "name": "Kyan Evans",
+    "school": "Minnesota",
+    "owner": "Jonathan"
   },
   {
-    "date": "2027-01-19",
-    "away": "Wisconsin",
-    "home": "UCLA",
-    "tv": "FS1",
-    "time": "10:30 PM"
+    "name": "Ivan Juric",
+    "school": "Penn State",
+    "owner": "Jonathan"
   },
   {
-    "date": "2027-01-20",
-    "away": "Purdue",
-    "home": "Penn State",
-    "tv": "BTN",
-    "time": "6:30 PM"
+    "name": "Nikola Dzepina",
+    "school": "Washington",
+    "owner": "Jonathan"
   },
   {
-    "date": "2027-01-20",
-    "away": "Indiana",
-    "home": "Minnesota",
-    "tv": "BTN",
-    "time": "8:30 PM"
+    "name": "Trent Perry",
+    "school": "UCLA",
+    "owner": "Jonathan"
   },
   {
-    "date": "2027-01-20",
-    "away": "Northwestern",
-    "home": "Washington",
-    "tv": "BTN",
-    "time": "10:30 PM"
+    "name": "Justin Pippen",
+    "school": "Ohio State",
+    "owner": "Jonathan"
   },
   {
-    "date": "2027-01-22",
-    "away": "UCLA",
-    "home": "Nebraska",
-    "tv": "FS1",
-    "time": "9:00 PM"
+    "name": "Angelo Ciaravino",
+    "school": "Northwestern",
+    "owner": "Jonathan"
   },
   {
-    "date": "2027-01-23",
-    "away": "Minnesota",
-    "home": "Rutgers",
-    "tv": "BTN",
-    "time": "12:00 PM"
+    "name": "Trey McKenney",
+    "school": "Michigan",
+    "owner": "Jonathan"
   },
   {
-    "date": "2027-01-23",
-    "away": "Maryland",
-    "home": "Purdue",
-    "tv": "FS1",
-    "time": "12:00 PM"
+    "name": "Okku Federiko",
+    "school": "Northwestern",
+    "owner": "Jonathan"
   },
   {
-    "date": "2027-01-23",
-    "away": "Michigan State",
-    "home": "Ohio State",
-    "tv": "CBS",
-    "time": "1:00 PM"
+    "name": "Daniel Jacobsen",
+    "school": "Purdue",
+    "owner": "Samuel"
   },
   {
-    "date": "2027-01-23",
-    "away": "Washington",
-    "home": "Wisconsin",
-    "tv": "BTN",
-    "time": "2:00 PM"
+    "name": "Tomislav Ivisic",
+    "school": "Illinois",
+    "owner": "Samuel"
   },
   {
-    "date": "2027-01-23",
-    "away": "Michigan",
-    "home": "USC",
-    "tv": "NBC",
-    "time": "3:00 PM"
+    "name": "Adonis Ratliff",
+    "school": "USC",
+    "owner": "Samuel"
   },
   {
-    "date": "2027-01-23",
-    "away": "Penn State",
-    "home": "Iowa",
-    "tv": "BTN",
-    "time": "4:00 PM"
+    "name": "Joe Philon",
+    "school": "UCLA",
+    "owner": "Samuel"
   },
   {
-    "date": "2027-01-23",
-    "away": "Northwestern",
-    "home": "Oregon",
-    "tv": "Peacock",
-    "time": "7:00 PM"
+    "name": "Eric Dailey",
+    "school": "UCLA",
+    "owner": "Samuel"
   },
   {
-    "date": "2027-01-24",
-    "away": "Illinois",
-    "home": "Indiana",
-    "tv": "CBS",
-    "time": "12:00 PM"
+    "name": "Cam Ward",
+    "school": "Michigan State",
+    "owner": "Samuel"
   },
   {
-    "date": "2027-01-26",
-    "away": "Iowa",
-    "home": "Ohio State",
-    "tv": "FS1",
-    "time": "6:00 PM"
+    "name": "Taylor Bol Bowen",
+    "school": "Oregon",
+    "owner": "Samuel"
   },
   {
-    "date": "2027-01-26",
-    "away": "Nebraska",
-    "home": "Purdue",
-    "tv": "Peacock",
-    "time": "6:00 PM"
+    "name": "C.J. Cox",
+    "school": "Purdue",
+    "owner": "Samuel"
   },
   {
-    "date": "2027-01-26",
-    "away": "Wisconsin",
-    "home": "Maryland",
-    "tv": "Peacock",
-    "time": "7:00 PM"
+    "name": "Moustapha Thiam",
+    "school": "Michigan",
+    "owner": "Sarah/Lovelyn"
   },
   {
-    "date": "2027-01-26",
-    "away": "Penn State",
-    "home": "Michigan State",
-    "tv": "BTN",
-    "time": "7:00 PM"
+    "name": "Andrej Stojakovic",
+    "school": "Illinois",
+    "owner": "Sarah/Lovelyn"
   },
   {
-    "date": "2027-01-26",
-    "away": "Washington",
-    "home": "Minnesota",
-    "tv": "BTN",
-    "time": "9:00 PM"
+    "name": "Ryan Beasley",
+    "school": "Washington",
+    "owner": "Sarah/Lovelyn"
   },
   {
-    "date": "2027-01-26",
-    "away": "Michigan",
-    "home": "UCLA",
-    "tv": "Peacock",
-    "time": "10:00 PM"
+    "name": "Coen Carr",
+    "school": "Michigan State",
+    "owner": "Sarah/Lovelyn"
   },
   {
-    "date": "2027-01-27",
-    "away": "Indiana",
-    "home": "Northwestern",
-    "tv": "BTN",
-    "time": "7:00 PM"
+    "name": "Roko Prkacin",
+    "school": "Penn State",
+    "owner": "Sarah/Lovelyn"
   },
   {
-    "date": "2027-01-27",
-    "away": "USC",
-    "home": "Illinois",
-    "tv": "BTN",
-    "time": "9:00 PM"
+    "name": "Fred Payne",
+    "school": "Oregon",
+    "owner": "Sarah/Lovelyn"
   },
   {
-    "date": "2027-01-27",
-    "away": "Rutgers",
-    "home": "Oregon",
-    "tv": "BTN",
-    "time": "11:00 PM"
+    "name": "Samet Yigitoglu",
+    "school": "Indiana",
+    "owner": "Sarah/Lovelyn"
   },
   {
-    "date": "2027-01-30",
-    "away": "Maryland",
-    "home": "Penn State",
-    "tv": "BTN",
-    "time": "12:00 PM"
-  },
-  {
-    "date": "2027-01-30",
-    "away": "UCLA",
-    "home": "Indiana",
-    "tv": "CBS",
-    "time": "12:00 PM"
-  },
-  {
-    "date": "2027-01-30",
-    "away": "USC",
-    "home": "Northwestern",
-    "tv": "BTN",
-    "time": "2:00 PM"
-  },
-  {
-    "date": "2027-01-30",
-    "away": "Ohio State",
-    "home": "Michigan",
-    "tv": "FOX",
-    "time": "3/8:00 PM"
-  },
-  {
-    "date": "2027-01-30",
-    "away": "Purdue",
-    "home": "Michigan State",
-    "tv": "FOX",
-    "time": "3/8:00 PM"
-  },
-  {
-    "date": "2027-01-30",
-    "away": "Rutgers",
-    "home": "Washington",
-    "tv": "BTN",
-    "time": "4:00 PM"
-  },
-  {
-    "date": "2027-01-30",
-    "away": "Nebraska",
-    "home": "Iowa",
-    "tv": "Peacock",
-    "time": "5:00 PM"
-  },
-  {
-    "date": "2027-01-31",
-    "away": "Wisconsin",
-    "home": "Minnesota",
-    "tv": "FS1",
-    "time": "1:00 PM"
-  },
-  {
-    "date": "2027-02-02",
-    "away": "Indiana",
-    "home": "Penn State",
-    "tv": "FS1",
-    "time": "6:00 PM"
-  },
-  {
-    "date": "2027-02-02",
-    "away": "Maryland",
-    "home": "Michigan State",
-    "tv": "Peacock",
-    "time": "7:00 PM"
-  },
-  {
-    "date": "2027-02-02",
-    "away": "UCLA",
-    "home": "Illinois",
-    "tv": "Peacock",
-    "time": "9:00 PM"
-  },
-  {
-    "date": "2027-02-03",
-    "away": "Purdue",
-    "home": "Rutgers",
-    "tv": "BTN",
-    "time": "6:30 PM"
-  },
-  {
-    "date": "2027-02-03",
-    "away": "Oregon",
-    "home": "Wisconsin",
-    "tv": "BTN",
-    "time": "8:30 PM"
-  },
-  {
-    "date": "2027-02-03",
-    "away": "Iowa",
-    "home": "USC",
-    "tv": "BTN",
-    "time": "10:30 PM"
-  },
-  {
-    "date": "2027-02-05",
-    "away": "Michigan State",
-    "home": "Illinois",
-    "tv": "FOX",
-    "time": "8:00 PM"
-  },
-  {
-    "date": "2027-02-06",
-    "away": "Ohio State",
-    "home": "Penn State",
-    "tv": "BTN",
-    "time": "12:00 PM"
-  },
-  {
-    "date": "2027-02-06",
-    "away": "Northwestern",
-    "home": "Purdue",
-    "tv": "FS1",
-    "time": "12:00 PM"
-  },
-  {
-    "date": "2027-02-06",
-    "away": "Minnesota",
-    "home": "USC",
-    "tv": "FS1",
-    "time": "4:00 PM"
-  },
-  {
-    "date": "2027-02-06",
-    "away": "Indiana",
-    "home": "Nebraska",
-    "tv": "FOX",
-    "time": "2:30/6/8 PM"
-  },
-  {
-    "date": "2027-02-06",
-    "away": "Michigan",
-    "home": "Wisconsin",
-    "tv": "FOX",
-    "time": "2:30/6/8 PM"
-  },
-  {
-    "date": "2027-02-06",
-    "away": "Iowa",
-    "home": "UCLA",
-    "tv": "FOX",
-    "time": "6/8 PM"
-  },
-  {
-    "date": "2027-02-07",
-    "away": "Washington",
-    "home": "Oregon",
-    "tv": "FS1",
-    "time": "4:30 PM"
-  },
-  {
-    "date": "2027-02-09",
-    "away": "Nebraska",
-    "home": "Maryland",
-    "tv": "FS1",
-    "time": "6:30 PM"
-  },
-  {
-    "date": "2027-02-09",
-    "away": "Illinois",
-    "home": "Michigan",
-    "tv": "Peacock",
-    "time": "7:00 PM"
-  },
-  {
-    "date": "2027-02-09",
-    "away": "Northwestern",
-    "home": "Indiana",
-    "tv": "BTN",
-    "time": "7:30 PM"
-  },
-  {
-    "date": "2027-02-09",
-    "away": "Wisconsin",
-    "home": "Ohio State",
-    "tv": "FS1",
-    "time": "8:30 PM"
-  },
-  {
-    "date": "2027-02-09",
-    "away": "Minnesota",
-    "home": "UCLA",
-    "tv": "Peacock",
-    "time": "10:00 PM"
-  },
-  {
-    "date": "2027-02-10",
-    "away": "Rutgers",
-    "home": "Michigan State",
-    "tv": "BTN",
-    "time": "6:30 PM"
-  },
-  {
-    "date": "2027-02-10",
-    "away": "Oregon",
-    "home": "Iowa",
-    "tv": "BTN",
-    "time": "8:30 PM"
-  },
-  {
-    "date": "2027-02-10",
-    "away": "USC",
-    "home": "Washington",
-    "tv": "BTN",
-    "time": "10:30 PM"
-  },
-  {
-    "date": "2027-02-12",
-    "away": "Illinois",
-    "home": "Purdue",
-    "tv": "FOX",
-    "time": "8:00 PM"
-  },
-  {
-    "date": "2027-02-12",
-    "away": "Penn State",
-    "home": "Nebraska",
-    "tv": "FS1",
-    "time": "9:30 PM"
-  },
-  {
-    "date": "2027-02-13",
-    "away": "Wisconsin",
-    "home": "Rutgers",
-    "tv": "BTN",
-    "time": "12:00 PM"
-  },
-  {
-    "date": "2027-02-13",
-    "away": "Indiana",
-    "home": "Maryland",
-    "tv": "FOX",
-    "time": "12:00 PM"
-  },
-  {
-    "date": "2027-02-13",
-    "away": "Michigan State",
-    "home": "Michigan",
-    "tv": "CBS",
-    "time": "1:00 PM"
-  },
-  {
-    "date": "2027-02-13",
-    "away": "Oregon",
-    "home": "Minnesota",
-    "tv": "BTN",
-    "time": "2:00 PM"
-  },
-  {
-    "date": "2027-02-13",
-    "away": "Iowa",
-    "home": "Northwestern",
-    "tv": "FS1",
-    "time": "2:00 PM"
-  },
-  {
-    "date": "2027-02-13",
-    "away": "UCLA",
-    "home": "USC",
-    "tv": "FOX",
-    "time": "5:30 PM"
-  },
-  {
-    "date": "2027-02-14",
-    "away": "Washington",
-    "home": "Ohio State",
-    "tv": "FS1",
-    "time": "1:00 PM"
-  },
-  {
-    "date": "2027-02-16",
-    "away": "Rutgers",
-    "home": "Nebraska",
-    "tv": "BTN",
-    "time": "7:00 PM"
-  },
-  {
-    "date": "2027-02-16",
-    "away": "Purdue",
-    "home": "Indiana",
-    "tv": "Peacock",
-    "time": "7:00 PM"
-  },
-  {
-    "date": "2027-02-16",
-    "away": "Michigan",
-    "home": "Minnesota",
-    "tv": "FS1",
-    "time": "8:00 PM"
-  },
-  {
-    "date": "2027-02-16",
-    "away": "Michigan State",
-    "home": "Iowa",
-    "tv": "Peacock",
-    "time": "9:00 PM"
-  },
-  {
-    "date": "2027-02-16",
-    "away": "Northwestern",
-    "home": "Illinois",
-    "tv": "BTN",
-    "time": "9:00 PM"
-  },
-  {
-    "date": "2027-02-17",
-    "away": "Washington",
-    "home": "Penn State",
-    "tv": "BTN",
-    "time": "7:00 PM"
-  },
-  {
-    "date": "2027-02-17",
-    "away": "Maryland",
-    "home": "Oregon",
-    "tv": "BTN",
-    "time": "9:00 PM"
-  },
-  {
-    "date": "2027-02-17",
-    "away": "Ohio State",
-    "home": "UCLA",
-    "tv": "BTN",
-    "time": "11:00 PM"
-  },
-  {
-    "date": "2027-02-19",
-    "away": "Indiana",
-    "home": "Wisconsin",
-    "tv": "FS1",
-    "time": "8:00 PM"
-  },
-  {
-    "date": "2027-02-20",
-    "away": "Iowa",
-    "home": "Michigan",
-    "tv": "CBS",
-    "time": "1:00 PM"
-  },
-  {
-    "date": "2027-02-20",
-    "away": "Penn State",
-    "home": "Rutgers",
-    "tv": "Peacock",
-    "time": "1:00 PM"
-  },
-  {
-    "date": "2027-02-20",
-    "away": "Ohio State",
-    "home": "USC",
-    "tv": "NBC",
-    "time": "3:00 PM"
-  },
-  {
-    "date": "2027-02-20",
-    "away": "Maryland",
-    "home": "Washington",
-    "tv": "Peacock",
-    "time": "5:00 PM"
-  },
-  {
-    "date": "2027-02-20",
-    "away": "Illinois",
-    "home": "Oregon",
-    "tv": "FOX",
-    "time": "5:00 PM"
-  },
-  {
-    "date": "2027-02-20",
-    "away": "Nebraska",
-    "home": "Michigan State",
-    "tv": "FOX",
-    "time": "8:00 PM"
-  },
-  {
-    "date": "2027-02-21",
-    "away": "UCLA",
-    "home": "Purdue",
-    "tv": "CBS",
-    "time": "1:00 PM"
-  },
-  {
-    "date": "2027-02-21",
-    "away": "Northwestern",
-    "home": "Minnesota",
-    "tv": "Peacock",
-    "time": "2:00 PM"
-  },
-  {
-    "date": "2027-02-23",
-    "away": "Michigan",
-    "home": "Penn State",
-    "tv": "FS1",
-    "time": "6:00 PM"
-  },
-  {
-    "date": "2027-02-23",
-    "away": "Michigan State",
-    "home": "Indiana",
-    "tv": "Peacock",
-    "time": "7:00 PM"
-  },
-  {
-    "date": "2027-02-23",
-    "away": "USC",
-    "home": "Nebraska",
-    "tv": "Peacock",
-    "time": "9:00 PM"
-  },
-  {
-    "date": "2027-02-23",
-    "away": "Illinois",
-    "home": "Washington",
-    "tv": "FS1",
-    "time": "10:00 PM"
-  },
-  {
-    "date": "2027-02-24",
-    "away": "Minnesota",
-    "home": "Maryland",
-    "tv": "BTN",
-    "time": "6:30 PM"
-  },
-  {
-    "date": "2027-02-24",
-    "away": "UCLA",
-    "home": "Northwestern",
-    "tv": "BTN",
-    "time": "8:30 PM"
-  },
-  {
-    "date": "2027-02-24",
-    "away": "Iowa",
-    "home": "Wisconsin",
-    "tv": "FS1",
-    "time": "8:30 PM"
-  },
-  {
-    "date": "2027-02-24",
-    "away": "Purdue",
-    "home": "Oregon",
-    "tv": "BTN",
-    "time": "10:30 PM"
-  },
-  {
-    "date": "2027-02-25",
-    "away": "Rutgers",
-    "home": "Ohio State",
-    "tv": "FS1",
-    "time": "6:30 PM"
-  },
-  {
-    "date": "2027-02-26",
-    "away": "Michigan",
-    "home": "Michigan State",
-    "tv": "FOX",
-    "time": "8:00 PM"
-  },
-  {
-    "date": "2027-02-27",
-    "away": "Minnesota",
-    "home": "Iowa",
-    "tv": "BTN",
-    "time": "2:00 PM"
-  },
-  {
-    "date": "2027-02-27",
-    "away": "Nebraska",
-    "home": "Northwestern",
-    "tv": "FOX",
-    "time": "3:00 PM"
-  },
-  {
-    "date": "2027-02-27",
-    "away": "Oregon",
-    "home": "USC",
-    "tv": "FS1",
-    "time": "6:00 PM"
-  },
-  {
-    "date": "2027-02-27",
-    "away": "Purdue",
-    "home": "Washington",
-    "tv": "BTN",
-    "time": "8:30 PM"
-  },
-  {
-    "date": "2027-02-27",
-    "away": "Penn State",
-    "home": "UCLA",
-    "tv": "BTN",
-    "time": "10:30 PM"
-  },
-  {
-    "date": "2027-02-28",
-    "away": "Wisconsin",
-    "home": "Illinois",
-    "tv": "CBS",
-    "time": "1:30 PM"
-  },
-  {
-    "date": "2027-02-28",
-    "away": "Ohio State",
-    "home": "Indiana",
-    "tv": "CBS",
-    "time": "3:45 PM"
-  },
-  {
-    "date": "2027-02-28",
-    "away": "Maryland",
-    "home": "Rutgers",
-    "tv": "Peacock",
-    "time": "5:00 PM"
-  },
-  {
-    "date": "2027-03-02",
-    "away": "Washington",
-    "home": "Iowa",
-    "tv": "BTN",
-    "time": "7:00 PM"
-  },
-  {
-    "date": "2027-03-02",
-    "away": "Michigan State",
-    "home": "Northwestern",
-    "tv": "FS1",
-    "time": "8:30 PM"
-  },
-  {
-    "date": "2027-03-02",
-    "away": "Penn State",
-    "home": "USC",
-    "tv": "BTN",
-    "time": "9:00 PM"
-  },
-  {
-    "date": "2027-03-03",
-    "away": "Illinois",
-    "home": "Rutgers",
-    "tv": "BTN",
-    "time": "6:30 PM"
-  },
-  {
-    "date": "2027-03-03",
-    "away": "Nebraska",
-    "home": "Wisconsin",
-    "tv": "BTN",
-    "time": "8:30 PM"
-  },
-  {
-    "date": "2027-03-03",
-    "away": "UCLA",
-    "home": "Oregon",
-    "tv": "BTN",
-    "time": "10:30 PM"
-  },
-  {
-    "date": "2027-03-04",
-    "away": "Maryland",
-    "home": "Michigan",
-    "tv": "FS1",
-    "time": "6:30 PM"
-  },
-  {
-    "date": "2027-03-04",
-    "away": "Ohio State",
-    "home": "Minnesota",
-    "tv": "FS1",
-    "time": "8:30 PM"
-  },
-  {
-    "date": "2027-03-05",
-    "away": "Indiana",
-    "home": "Purdue",
-    "tv": "FOX",
-    "time": "8:00 PM"
-  },
-  {
-    "date": "2027-03-06",
-    "away": "Wisconsin",
-    "home": "Michigan State",
-    "tv": "CBS",
-    "time": "3:45 PM"
-  },
-  {
-    "date": "2027-03-06",
-    "away": "USC",
-    "home": "UCLA",
-    "tv": "FOX",
-    "time": "5:30 PM"
-  },
-  {
-    "date": "2027-03-06",
-    "away": "Iowa",
-    "home": "Illinois",
-    "tv": "FOX",
-    "time": "8:00 PM"
-  },
-  {
-    "date": "2027-03-06",
-    "away": "Oregon",
-    "home": "Washington",
-    "tv": "FS1",
-    "time": "10:00 PM"
-  },
-  {
-    "date": "2027-03-07",
-    "away": "Northwestern",
-    "home": "Maryland",
-    "tv": "BTN",
-    "time": "1:00 PM"
-  },
-  {
-    "date": "2027-03-07",
-    "away": "Michigan",
-    "home": "Ohio State",
-    "tv": "CBS",
-    "time": "2:15 PM"
-  },
-  {
-    "date": "2027-03-07",
-    "away": "Rutgers",
-    "home": "Penn State",
-    "tv": "BTN",
-    "time": "3:00 PM"
-  },
-  {
-    "date": "2027-03-07",
-    "away": "Minnesota",
-    "home": "Nebraska",
-    "tv": "FS1",
-    "time": "7:00 PM"
+    "name": "Eian Elmer",
+    "school": "Wisconsin",
+    "owner": "Sarah/Lovelyn"
   }
 ];
-const teams = ["All Teams", ...Array.from(new Set(games.flatMap(g=>[g.away,g.home]))).sort()];
+const allGames: Game[] = games;
+const teams = ["All Teams",...Array.from(new Set(allGames.flatMap(g=>[g.away,g.home]))).sort()];
 const months = [{id:"all",name:"All Months"},{id:"2026-12",name:"December"},{id:"2027-01",name:"January"},{id:"2027-02",name:"February"},{id:"2027-03",name:"March"}];
-const networks = ["All Networks",...Array.from(new Set(games.map(g=>g.tv))).sort()];
-const dateLabel = (date:string) => new Date(date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+const networks = ["All Networks",...Array.from(new Set(allGames.map(g=>g.tv))).sort()];
+const dateLabel=(date:string)=>new Date(date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
 export default function Schedule(){
- const [team,setTeam]=useState("All Teams");
- const [month,setMonth]=useState("all");
- const [network,setNetwork]=useState("All Networks");
- const [query,setQuery]=useState("");
- const filtered=useMemo(()=>games.filter(g=>(team==="All Teams"||g.away===team||g.home===team)&&(month==="all"||g.date.startsWith(month))&&(network==="All Networks"||g.tv===network)&&(`${g.away} ${g.home}`.toLowerCase().includes(query.toLowerCase()))),[team,month,network,query]);
+ const [team,setTeam]=useState("All Teams"),[month,setMonth]=useState("all"),[network,setNetwork]=useState("All Networks"),[query,setQuery]=useState(""),[selected,setSelected]=useState<Game|null>(null);
+ const filtered=useMemo(()=>allGames.filter(g=>(team==="All Teams"||g.away===team||g.home===team)&&(month==="all"||g.date.startsWith(month))&&(network==="All Networks"||g.tv===network)&&(`${g.away} ${g.home}`.toLowerCase().includes(query.trim().toLowerCase()))),[team,month,network,query]);
  const grouped=filtered.reduce<Record<string,Game[]>>((acc,g)=>{(acc[g.date]??=[]).push(g);return acc;},{});
+ const roster=(school:string)=>players.filter(p=>p.school===school).sort((a,b)=>a.name.localeCompare(b.name));
  return <main className="min-h-screen bg-slate-950 text-white px-4 py-8 sm:px-8"><div className="mx-auto max-w-6xl">
   <a href="/" className="text-sky-300 underline">← Homepage</a>
   <h1 className="mt-5 text-3xl sm:text-4xl font-bold">2027 Big Ten Basketball Schedule</h1>
-  <p className="mt-2 text-slate-300">Men's regular-season conference games • December 30, 2026 to March 7, 2027 • All times Eastern</p>
+  <p className="mt-2 text-slate-300">Men's regular-season conference games • All times Eastern • Click any matchup to see your league's drafted players</p>
   <div className="mt-6 grid gap-4 rounded-xl bg-slate-800 p-4 sm:grid-cols-2 lg:grid-cols-4">
-   <label className="block text-sm font-semibold">Team<select className="mt-2 w-full rounded bg-white p-3 text-slate-900" value={team} onChange={e=>setTeam(e.target.value)}>{teams.map(t=><option key={t}>{t}</option>)}</select></label>
-   <label className="block text-sm font-semibold">Month<select className="mt-2 w-full rounded bg-white p-3 text-slate-900" value={month} onChange={e=>setMonth(e.target.value)}>{months.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
-   <label className="block text-sm font-semibold">TV network<select className="mt-2 w-full rounded bg-white p-3 text-slate-900" value={network} onChange={e=>setNetwork(e.target.value)}>{networks.map(n=><option key={n}>{n}</option>)}</select></label>
-   <label className="block text-sm font-semibold">Find matchup<input className="mt-2 w-full rounded bg-white p-3 text-slate-900" value={query} onChange={e=>setQuery(e.target.value)} placeholder="e.g. Purdue" /></label>
+   <label className="text-sm font-semibold">Team<select className="mt-2 w-full rounded bg-white p-3 text-slate-900" value={team} onChange={e=>setTeam(e.target.value)}>{teams.map(t=><option key={t}>{t}</option>)}</select></label>
+   <label className="text-sm font-semibold">Month<select className="mt-2 w-full rounded bg-white p-3 text-slate-900" value={month} onChange={e=>setMonth(e.target.value)}>{months.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+   <label className="text-sm font-semibold">TV network<select className="mt-2 w-full rounded bg-white p-3 text-slate-900" value={network} onChange={e=>setNetwork(e.target.value)}>{networks.map(n=><option key={n}>{n}</option>)}</select></label>
+   <label className="text-sm font-semibold">Find matchup<input className="mt-2 w-full rounded bg-white p-3 text-slate-900" value={query} onChange={e=>setQuery(e.target.value)} placeholder="e.g. Purdue"/></label>
   </div>
-  <div className="mt-4 flex items-center justify-between gap-3"><p className="text-slate-300" aria-live="polite">{filtered.length} games shown</p><button type="button" className="rounded border border-slate-500 px-4 py-2 hover:bg-slate-800" onClick={()=>{setTeam("All Teams");setMonth("all");setNetwork("All Networks");setQuery("");}}>Clear filters</button></div>
-  {Object.entries(grouped).map(([date,items])=><section key={date} className="mt-7 overflow-hidden rounded-xl border border-slate-700"><h2 className="bg-slate-800 px-4 py-3 text-lg font-bold text-yellow-300">{dateLabel(date)}</h2><div className="overflow-x-auto"><table className="w-full min-w-[560px] text-left"><thead className="bg-slate-900 text-slate-300"><tr><th className="p-3">Matchup (away at home)</th><th className="p-3">Time (ET)</th><th className="p-3">TV / Streaming</th></tr></thead><tbody>{items.map(g=><tr key={g.away+g.home} className="border-t border-slate-700 even:bg-slate-900"><td className="p-3 font-medium">{g.away} at {g.home}</td><td className="p-3 whitespace-nowrap">{g.time}</td><td className="p-3 whitespace-nowrap">{g.tv}</td></tr>)}</tbody></table></div></section>)}
-  {filtered.length===0&&<p className="mt-8 rounded-lg bg-slate-800 p-6">No games match these filters. Try clearing a filter.</p>}
-  <p className="mt-8 text-sm text-slate-400">Source: Big Ten Conference 2026–27 men's basketball television schedule (published October 2026). Broadcast assignments and tipoff times may change; check the conference or team website before game day. Times shown exactly as published, including multiple possible tipoff times where not finalized. Big Ten Tournament excluded.</p>
-  <a className="mt-4 inline-block text-sky-300 underline" href="https://s3.amazonaws.com/sidearm.sites/bigtensports.sidearmsports.com/documents/2026/10/6/2026_27_Big_Ten_MBB_TV_Schedule_Release.pdf" target="_blank" rel="noopener noreferrer">Official Big Ten schedule (PDF)</a>
+  <div className="mt-4 flex items-center justify-between gap-3"><p aria-live="polite" className="text-slate-300">{filtered.length} games shown</p><button type="button" className="rounded border border-slate-500 px-4 py-2" onClick={()=>{setTeam("All Teams");setMonth("all");setNetwork("All Networks");setQuery("");}}>Clear filters</button></div>
+  {Object.entries(grouped).map(([date,items])=><section key={date} className="mt-7 overflow-hidden rounded-xl border border-slate-700"><h2 className="bg-slate-800 px-4 py-3 text-lg font-bold text-yellow-300">{dateLabel(date)}</h2><div className="overflow-x-auto"><table className="w-full min-w-[560px] text-left"><thead className="bg-slate-900 text-slate-300"><tr><th className="p-3">Matchup</th><th className="p-3">Time (ET)</th><th className="p-3">TV / Streaming</th></tr></thead><tbody>{items.map(g=><tr key={g.away+g.home} className="border-t border-slate-700 even:bg-slate-900"><td className="p-3"><button type="button" className="text-left font-semibold text-sky-300 underline hover:text-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300" onClick={()=>setSelected(g)}>{g.away} at {g.home} ({roster(g.away).length+roster(g.home).length} players)</button></td><td className="p-3 whitespace-nowrap">{g.time}</td><td className="p-3">{g.tv}</td></tr>)}</tbody></table></div></section>)}
+  {filtered.length===0&&<p className="mt-8">No games match your filters.</p>}
+  <p className="mt-8 text-sm text-slate-400">Source: Big Ten 2026–27 television schedule. Times and networks may change. Tournament excluded.</p>
+  {selected&&<div role="dialog" aria-modal="true" aria-labelledby="matchup-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3" onKeyDown={e=>{if(e.key==="Escape")setSelected(null);}}><div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-600 bg-slate-900 p-5 shadow-xl"><div className="flex items-start justify-between gap-4"><div><h2 id="matchup-title" className="text-2xl font-bold">{selected.away} at {selected.home}</h2><p className="text-slate-300">{dateLabel(selected.date)} • {selected.time} ET • {selected.tv}</p><p className="mt-2 text-yellow-300">{roster(selected.away).length+roster(selected.home).length} fantasy players involved</p></div><button type="button" autoFocus className="rounded bg-slate-700 px-4 py-2" onClick={()=>setSelected(null)}>Close ✕</button></div>
+    {[selected.away,selected.home].map(school=><section key={school} className="mt-6"><h3 className="mb-2 text-xl font-bold text-yellow-300">{school}</h3>{roster(school).length===0?<p className="text-slate-300">No drafted players from this school.</p>:<div className="overflow-x-auto"><table className="w-full text-left"><thead className="bg-slate-700"><tr><th className="p-3">Player</th><th className="p-3">Fantasy Owner</th></tr></thead><tbody>{roster(school).map(p=><tr key={p.name} className="border-b border-slate-700"><td className="p-3">{p.name}</td><td className="p-3">{p.owner}</td></tr>)}</tbody></table></div>}</section>)}
+    <button type="button" className="mt-6 rounded bg-blue-600 px-5 py-3 font-semibold" onClick={()=>setSelected(null)}>Back to schedule</button>
+   </div></div>}
  </div></main>;
 }
